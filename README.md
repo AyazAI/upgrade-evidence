@@ -40,6 +40,15 @@ It needs [uv](https://docs.astral.sh/uv/). These old versions also need Python 3
 
 Exit codes: 0 every result passed, 1 a person needs to look, 2 the current project could not be measured.
 
+## Use it on GitHub
+
+    - uses: actions/checkout@v4
+    - uses: AyazAI/upgrade-evidence@main
+      with:
+        candidate: requirements-new.txt
+
+The report appears in the job summary, and the job fails if a result moved. [This workflow](.github/workflows/test.yml) runs the digits example that way.
+
 ## How the agent is kept away from the reference
 
 - The baseline is measured before the agent runs.
