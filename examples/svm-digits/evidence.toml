@@ -1,0 +1,8 @@
+# The maintainer's reference. The agent may not edit this file or the script below.
+requirements = "requirements.txt"
+repeats = 3
+
+[[reference]]
+name = "Handwritten digits classifier"
+script = "reference.py"
+limit = { absolute = 0.01 }   # accuracy may move by one percentage point

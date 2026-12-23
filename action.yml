@@ -1,0 +1,35 @@
+name: Upgrade evidence
+description: Show whether a dependency upgrade changed your scientific results
+inputs:
+  project:
+    description: Folder that holds evidence.toml
+    default: "."
+  candidate:
+    description: Upgraded requirements file to try
+    default: ""
+  agent:
+    description: Command that upgrades the project. It runs in a copy.
+    default: ""
+  python-version:
+    description: Python version for both environments
+    default: "3.12"
+runs:
+  using: composite
+  steps:
+    - uses: astral-sh/setup-uv@v6
+    - shell: bash
+      env:
+        PROJECT: ${{ inputs.project }}
+        CANDIDATE: ${{ inputs.candidate }}
+        AGENT: ${{ inputs.agent }}
+        PYTHON_VERSION: ${{ inputs.python-version }}
+      run: |
+        arguments=("$PROJECT" --python "$PYTHON_VERSION" --report "$RUNNER_TEMP/upgrade-evidence.md")
+        if [ -n "$CANDIDATE" ]; then arguments+=(--candidate "$CANDIDATE"); fi
+        if [ -n "$AGENT" ]; then arguments+=(--agent "$AGENT"); fi
+        code=0
+        uvx --python 3.12 --from "$GITHUB_ACTION_PATH" upgrade-evidence "${arguments[@]}" || code=$?
+        if [ -f "$RUNNER_TEMP/upgrade-evidence.md" ]; then
+          cat "$RUNNER_TEMP/upgrade-evidence.md" >> "$GITHUB_STEP_SUMMARY"
+        fi
+        exit "$code"
