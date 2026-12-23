@@ -47,7 +47,7 @@ Exit codes: 0 every result passed, 1 a person needs to look, 2 the current proje
       with:
         candidate: requirements-new.txt
 
-The report appears in the job summary, and the job fails if a result moved. [This workflow](.github/workflows/test.yml) runs the digits example that way.
+The report appears in the job summary, and the job fails if a result moved. [This workflow](.github/workflows/test.yml) is set up to run the digits example that way. The action's script has been run on a local machine, but not yet on a GitHub runner.
 
 ## How the agent is kept away from the reference
 
