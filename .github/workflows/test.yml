@@ -1,0 +1,37 @@
+name: Test
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv run --python 3.12 --extra test pytest -q
+
+  example:
+    # The digits example must be reported as moved, so the action must exit with 1.
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        id: old-python
+        with:
+          python-version: "3.7"
+      - uses: ./
+        id: check
+        continue-on-error: true
+        with:
+          project: examples/svm-digits
+          candidate: examples/svm-digits/requirements-new.txt
+          python-version: ${{ steps.old-python.outputs.python-path }}
+      - name: Confirm the change was reported
+        env:
+          OUTCOME: ${{ steps.check.outcome }}
+        run: |
+          test "$OUTCOME" = failure
+          grep -q "| MOVED |" "$RUNNER_TEMP/upgrade-evidence.md"
